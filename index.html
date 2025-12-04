@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Retail & Wholesale Marketing Master: Ch11 Challenge</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- Visual Style (Deep Blue/Purple Gradient, Glassmorphism, Neon) --- */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1a237e 0%, #512da8 100%);
+            --glass-bg: rgba(30, 34, 90, 0.85);
+            --glass-border: rgba(110, 180, 255, 0.18);
+            --neon-blue: #00e5ff;
+            --neon-purple: #7c4dff;
+            --neon-yellow: #fff176;
+            --text-main: #ffffff;
+            --text-sub: #b3e5fc;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --accent-gradient: linear-gradient(90deg, #7c4dff 0%, #00bcd4 100%);
+            --success-color: #00e676;
+            --error-color: #ff5252;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Background Pattern & Particles */
+        .bg-pattern {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/hexellence.png');
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: float 6s infinite ease-in-out;
+            z-index: 0;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* --- Main Container (Mobile First) --- */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background: rgba(20, 20, 40, 0.3);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        /* --- Header --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-shadow: 0 0 8px var(--neon-purple);
+        }
+
+        .progress-badge {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--neon-blue);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            border: 1px solid var(--neon-blue);
+            font-weight: bold;
+        }
+
+        /* --- Quiz Area --- */
+        .quiz-card {
+            background: var(--glass-bg);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 32px rgba(80,100,255,0.18);
+            margin-bottom: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            color: #fff;
+            min-height: 60px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 16px;
+            border-radius: 16px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover {
+            background: rgba(33, 150, 243, 0.2);
+            border-color: var(--neon-blue);
+        }
+
+        .option-btn.selected {
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .btn-action {
+            margin-top: auto;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 14px 0;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(124, 77, 255, 0.4);
+            font-weight: bold;
+            width: 100%;
+            transition: transform 0.2s;
+            text-align: center;
+        }
+
+        .btn-action:active { transform: scale(0.98); }
+        .btn-action:disabled { 
+            background: #555; 
+            cursor: not-allowed; 
+            box-shadow: none;
+            opacity: 0.6;
+        }
+
+        /* --- Modal & Overlays --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            width: 90%;
+            max-width: 420px;
+            background: linear-gradient(145deg, rgba(40, 44, 100, 0.95), rgba(20, 20, 60, 0.95));
+            border: 1px solid var(--neon-purple);
+            border-radius: 24px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(124, 77, 255, 0.3);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+            background: -webkit-linear-gradient(90deg, #00e5ff, #b388ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info-block {
+            text-align: left;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.05);
+            padding: 16px;
+            border-radius: 12px;
+            border-left: 4px solid var(--neon-blue);
+        }
+        .info-label { color: var(--neon-blue); font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; }
+        .info-text { color: #e0e0e0; font-size: 0.95rem; line-height: 1.5; }
+
+        /* --- Result Page Styles --- */
+        .result-score-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px auto;
+        }
+        .score-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 241, 118, 0.6);
+        }
+        
+        .feedback-text {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 24px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .review-list {
+            text-align: left;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .review-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .review-item.correct { border-left: 4px solid var(--success-color); }
+        .review-item.wrong { border-left: 4px solid var(--error-color); }
+
+        .review-q { font-weight: bold; margin-bottom: 8px; color: #fff; }
+        .review-a { font-size: 0.9rem; color: #bdbdbd; margin-bottom: 4px; }
+        .review-exp { 
+            font-size: 0.85rem; 
+            color: var(--text-sub); 
+            margin-top: 8px; 
+            background: rgba(0, 229, 255, 0.1); 
+            padding: 8px; 
+            border-radius: 8px; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-pattern"></div>
+    <div class="particle" style="width:12px; height:12px; top:15%; left:10%; background:var(--neon-blue);"></div>
+    <div class="particle" style="width:18px; height:18px; top:60%; left:85%; background:var(--neon-purple); animation-delay: 1s;"></div>
+    <div class="particle" style="width:8px; height:8px; top:30%; left:50%; background:var(--neon-yellow); animation-delay: 2s;"></div>
+    <div class="particle" style="width:10px; height:10px; top:80%; left:20%; background:#ff4081; animation-delay: 3s;"></div>
+
+    <div class="app-container">
+        <div class="modal-overlay active" id="welcome-modal">
+            <div class="modal-content">
+                <div class="modal-title">Marketing Knowledge Challenge</div>
+                
+                <div class="info-block">
+                    <div class="info-label">🎯 Challenge Goal</div>
+                    [cite_start]<div class="info-text">Test your mastery of Marketing Chapter 11 "Retailing and Wholesaling" [cite: 13] with 20 selected questions.</div>
+                </div>
+
+                <div class="info-block">
+                    <div class="info-label">🎮 How to Play</div>
+                    <div class="info-text">Select the best answer. 5 points per question, 100 points total. Answers cannot be changed once selected.</div>
+                </div>
+
+                <div class="info-block">
+                    <div class="info-label">🏆 Learning Outcomes</div>
+                    [cite_start]<div class="info-text">Reinforce understanding of retailer types, omni-channel marketing, retail decisions, and wholesaling functions [cite: 20-26].</div>
+                </div>
+
+                <button class="btn-action" onclick="startGame()">Start Quiz</button>
+            </div>
+        </div>
+
+        <div id="game-ui" style="display: none; height: 100%; flex-direction: column; flex:1;">
+            <div class="header">
+                <div class="header-title">CH11: Retailing & Wholesaling</div>
+                <div class="progress-badge" id="progress-text">Q 1/20</div>
+            </div>
+
+            <div class="quiz-card">
+                <div class="question-text" id="question-text">Loading...</div>
+                <div class="options-container" id="options-container">
+                    </div>
+            </div>
+
+            <button class="btn-action" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+
+        <div class="modal-overlay" id="result-modal">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-title">Quiz Results</div>
+                
+                <div class="result-score-container">
+                    <canvas id="scoreChart"></canvas>
+                    <div class="score-text" id="final-score">0</div>
+                </div>
+
+                <div class="feedback-text" id="final-feedback">Calculating feedback...</div>
+                
+                <div class="info-block" style="max-height: 300px; overflow-y: auto;">
+                    <div class="info-label">📝 Detailed Review</div>
+                    <div class="review-list" id="review-list">
+                        </div>
+                </div>
+
+                <button class="btn-action" onclick="location.reload()">Try Again</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Question Data (Based on Ch11.pdf) ---
+        const questionsSource = [
+            {
+                q: "What is the primary definition of 'Retailing'?",
+                a: "Activities involved in selling goods or services directly to consumers for their personal use",
+                options: ["Activities involved in selling goods or services directly to consumers for their personal use", "Activities involved in selling goods to businesses for resale", "The process of manufacturing goods for storage", "Exchanging goods only within physical stores"],
+                [cite_start]exp: "Retailing includes all activities involved in selling goods or services directly to final consumers for their personal, nonbusiness use[cite: 39]."
+            },
+            {
+                q: "What is the core concept of 'Omni-channel retailing'?",
+                a: "Creating a seamless cross-channel buying experience integrating in-store, online, and mobile shopping",
+                options: ["Creating a seamless cross-channel buying experience integrating in-store, online, and mobile shopping", "Focusing on a single dominant channel to maximize profits", "Abandoning physical stores for a pure e-commerce model", "Keeping inventory and marketing completely separate across channels"],
+                [cite_start]exp: "Omni-channel retailing involves creating a seamless cross-channel buying experience that integrates in-store, online, and mobile shopping[cite: 45]."
+            },
+            {
+                q: "Which description best fits a 'Specialty store'?",
+                a: "A store that carries a narrow product line with a deep assortment",
+                options: ["A store that carries a narrow product line with a deep assortment", "A store carrying a broad product line with limited choices", "A low-margin, high-turnover store selling daily goods", "A giant store selling food and non-food items"],
+                [cite_start]exp: "Specialty stores (e.g., REI, Sephora) carry a narrow product line with a deep assortment within that line[cite: 83, 86]."
+            },
+            {
+                q: "Which retailer type is characterized as 'large, low-cost, low-margin, high-volume, self-service'?",
+                a: "Supermarket",
+                options: ["Supermarket", "Convenience store", "Specialty store", "Department store"],
+                [cite_start]exp: "This is the standard definition of a Supermarket (e.g., Kroger, Publix): relatively large, low-cost, low-margin, high-volume, self-service operation[cite: 88, 94]."
+            },
+            {
+                q: "A small store located near residential areas, open 24/7, carrying high-turnover goods (e.g., 7-Eleven) is a:",
+                a: "Convenience store",
+                options: ["Convenience store", "Superstore", "Discount store", "Factory outlet"],
+                [cite_start]exp: "Convenience stores are small stores located near residential areas, open long hours, carrying a limited line of high-turnover convenience products[cite: 89, 95]."
+            },
+            {
+                q: "What is a 'Category Killer'?",
+                a: "A giant specialty store that carries a very deep assortment of a particular line",
+                options: ["A giant specialty store that carries a very deep assortment of a particular line", "A retailer selling out-of-season or defective goods", "A retail outlet owned directly by a manufacturer", "A warehouse club selling at wholesale prices"],
+                [cite_start]exp: "Category killers (e.g., Best Buy, Petco) are giant specialty stores that carry a very deep assortment of a particular line[cite: 97, 108]."
+            },
+            {
+                q: "A retailer that buys at less-than-regular wholesale prices and sells at less than retail is called:",
+                a: "Off-price retailer",
+                options: ["Off-price retailer", "Discount store", "Department store", "Superstore"],
+                [cite_start]exp: "Off-price retailers (e.g., TJ Maxx, Costco) buy at less-than-regular wholesale prices and sell at less than retail[cite: 93, 99]."
+            },
+            {
+                q: "An off-price retailing operation that is owned and operated by a manufacturer is a:",
+                a: "Factory outlet",
+                options: ["Factory outlet", "Independent off-price retailer", "Warehouse club", "Chain convenience store"],
+                [cite_start]exp: "Factory outlets are owned and operated by manufacturers and normally carry the manufacturer's surplus, discontinued, or irregular goods[cite: 100]."
+            },
+            {
+                q: "Which statement is true regarding a 'Franchise organization'?",
+                a: "Franchisees are independent businesspeople who buy the right to own and operate units",
+                options: ["Franchisees are independent businesspeople who buy the right to own and operate units", "All units are owned and managed directly by the corporate headquarters", "It is a voluntary chain sponsored by a wholesaler", "It is primarily composed of agricultural producers"],
+                [cite_start]exp: "A franchise is a contractual association between a franchisor and franchisees (independent businesspeople who buy the right to own and operate units)[cite: 120]."
+            },
+            {
+                q: "What is typically the first step in retailer marketing decisions?",
+                a: "Retail segmentation and targeting",
+                options: ["Retail segmentation and targeting", "Deciding on store atmosphere", "Setting the promotion budget", "Choosing a store location"],
+                [cite_start]exp: "Retailers must first define their target markets and decide how they will differentiate and position themselves in these markets[cite: 180, 185]."
+            },
+            {
+                q: "In product assortment decisions, retailers must decide on product assortment, services mix, and:",
+                a: "Store atmosphere",
+                options: ["Store atmosphere", "Wholesaler logistics costs", "Global economic trends", "Manufacturer production processes"],
+                [cite_start]exp: "The retailers' product variables include three main elements: product assortment, services mix, and store atmosphere[cite: 227]."
+            },
+            {
+                q: "Which pricing strategy is primarily used by retailers like Costco or Aldi?",
+                a: "Everyday low pricing (EDLP)",
+                options: ["Everyday low pricing (EDLP)", "High-low pricing", "Predatory pricing", "Skimming pricing"],
+                [cite_start]exp: "EDLP involves charging constant, everyday low prices with few sales or discounts[cite: 238]."
+            },
+            {
+                q: "How is a 'Shopping center' defined?",
+                a: "A group of retail businesses built on a site that is planned, developed, owned, and managed as a unit",
+                options: ["A group of retail businesses built on a site that is planned, developed, owned, and managed as a unit", "A single large department store in a city center", "A cluster of stores naturally formed along a highway", "A virtual marketplace existing only online"],
+                [cite_start]exp: "A shopping center is a group of retail businesses built on a site that is planned, developed, owned, and managed as a unit[cite: 253]."
+            },
+            {
+                q: "The primary activity of 'Wholesaling' involves selling to:",
+                a: "Those buying for resale or business use",
+                options: ["Those buying for resale or business use", "Final individual consumers", "Government agencies only", "Foreign importers only"],
+                [cite_start]exp: "Wholesaling includes all the activities in selling goods and services to those buying for resale or business use[cite: 334]."
+            },
+            {
+                q: "Which of the following is NOT a typical channel function performed by wholesalers?",
+                a: "Manufacturing",
+                options: ["Manufacturing", "Bulk breaking", "Warehousing", "Financing"],
+                [cite_start]exp: "Wholesalers perform functions like selling, warehousing, bulk breaking, and financing, but not manufacturing [cite: 347-357]."
+            },
+            {
+                q: "What is the main difference between a 'Merchant Wholesaler' and a Broker/Agent?",
+                a: "Merchant wholesalers take title to the goods",
+                options: ["Merchant wholesalers take title to the goods", "Merchant wholesalers do not handle physical goods", "Merchant wholesalers only serve agricultural markets", "Brokers take title to the goods"],
+                [cite_start]exp: "Merchant wholesalers are independently owned businesses that take title to all merchandise handled; brokers/agents do not[cite: 362, 370]."
+            },
+            {
+                q: "Who does not take title to goods and mainly functions to bring buyers and sellers together?",
+                a: "Broker",
+                options: ["Broker", "Industrial distributor", "Truck wholesaler", "Drop shipper"],
+                [cite_start]exp: "A broker does not take title to goods; their main function is to facilitate buying and selling by bringing buyers and sellers together [cite: 369-370]."
+            },
+            {
+                q: "A wholesaler representing buyers or sellers on a relatively permanent basis is called an:",
+                a: "Agent",
+                options: ["Agent", "Broker", "Retailer", "Supplier"],
+                [cite_start]exp: "Agents represent either buyers or sellers on a more permanent basis than brokers do[cite: 375]."
+            },
+            {
+                q: "Which wholesaler selects a manufacturer to ship merchandise directly to the customer without handling inventory?",
+                a: "Drop shipper",
+                options: ["Drop shipper", "Rack jobber", "Truck wholesaler", "Cash-and-carry wholesaler"],
+                [cite_start]exp: "Drop shippers do not carry inventory or handle the product; they select a manufacturer who then ships the merchandise directly to the customer[cite: 362]."
+            },
+            {
+                q: "Which of the following is a major trend in retailing today?",
+                a: "Rise of megaretailers and growth of retail technology",
+                options: ["Rise of megaretailers and growth of retail technology", "Return to small mom-and-pop stores", "Wholesalers replacing retailers completely", "Stopping global expansion to focus locally"],
+                [cite_start]exp: "Major trends include the rise of megaretailers, growth of direct/online/mobile retailing, and importance of retail technology[cite: 287, 295]."
+            }
+        ];
+
+        // --- Game State ---
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let correctCount = 0; // Tracks correct answers
+        let userAnswers = []; // Stores user history
+
+        // --- Core Logic ---
+
+        // Fisher-Yates Shuffle
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Init Game
+        function startGame() {
+            // 1. Hide Welcome, Show Game
+            document.getElementById('welcome-modal').classList.remove('active');
+            document.getElementById('game-ui').style.display = 'flex';
+            
+            // 2. Prepare Questions (Shuffle Options)
+            currentQuestions = JSON.parse(JSON.stringify(questionsSource));
+            
+            currentQuestions.forEach(q => {
+                q.shuffledOptions = shuffle([...q.options]);
+            });
+
+            // 3. Reset State
+            currentIndex = 0;
+            correctCount = 0;
+            userAnswers = [];
+            
+            // 4. Render First Question
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = currentQuestions[currentIndex];
+            
+            // Update Progress
+            document.getElementById('progress-text').innerText = `Q ${currentIndex + 1}/${currentQuestions.length}`;
+            
+            // Update Question Text
+            document.getElementById('question-text').innerText = qData.q;
+            
+            // Update Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            qData.shuffledOptions.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(btn, opt);
+                optsContainer.appendChild(btn);
+            });
+
+            // Disable Next Button
+            document.getElementById('next-btn').disabled = true;
+        }
+
+        let currentSelection = null;
+
+        function selectOption(btnElement, selectedText) {
+            // Remove previous selection
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.classList.remove('selected'));
+            
+            // Add selection style
+            btnElement.classList.add('selected');
+            currentSelection = selectedText;
+            
+            // Enable Next Button
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (!currentSelection) return;
+
+            const qData = currentQuestions[currentIndex];
+            const isCorrect = (currentSelection === qData.a);
+            
+            if (isCorrect) correctCount++;
+
+            // Record Answer
+            userAnswers.push({
+                question: qData.q,
+                selected: currentSelection,
+                correctAnswer: qData.a,
+                isCorrect: isCorrect,
+                explanation: qData.exp
+            });
+
+            // Proceed
+            currentIndex++;
+            currentSelection = null;
+
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('result-modal').classList.add('active');
+            
+            // Calculate Score (5 points per question)
+            const totalScore = correctCount * 5;
+            document.getElementById('final-score').innerText = totalScore;
+
+            // Feedback Logic
+            let feedback = "";
+            let color = "";
+            if (totalScore >= 90) {
+                feedback = "👑 Retail Master:\nAmazing! You have mastered the concepts of retailing and wholesaling. Textbook performance!";
+                color = "#00e676"; // Green
+            } else if (totalScore >= 70) {
+                feedback = "🌟 Expert Manager:\nGreat job! You know most core concepts well. A little review on details will make it perfect.";
+                color = "#00e5ff"; // Blue
+            } else if (totalScore >= 50) {
+                feedback = "💼 Potential Star:\nPassed! You know the basics, but need to strengthen knowledge on specific terms and classifications.";
+                color = "#ffd740"; // Yellow
+            } else {
+                feedback = "📚 Novice Intern:\nKeep trying! Recommend reading Chapter 11 again to clarify retailer types and wholesaler functions.";
+                color = "#ff5252"; // Red
+            }
+            const fbEl = document.getElementById('final-feedback');
+            fbEl.innerText = feedback;
+            fbEl.style.borderLeft = `4px solid ${color}`;
+            fbEl.style.paddingLeft = "10px";
+
+            // Render Chart
+            renderChart(correctCount, 20 - correctCount);
+
+            // Generate Review List
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            userAnswers.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = `review-item ${item.isCorrect ? 'correct' : 'wrong'}`;
+                div.innerHTML = `
+                    <div class="review-q">Q${idx+1}: ${item.question}</div>
+                    <div class="review-a">Your Answer: ${item.selected} ${item.isCorrect ? '✅' : '❌'}</div>
+                    ${!item.isCorrect ? `<div class="review-a" style="color:var(--success-color)">Correct Answer: ${item.correctAnswer}</div>` : ''}
+                    <div class="review-exp">💡 Explanation: ${item.explanation}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Chart.js Render
+        function renderChart(correct, wrong) {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            
+            if (window.myChart) window.myChart.destroy();
+
+            window.myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [correct, wrong],
+                        backgroundColor: ['#00e676', '#ff5252'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
